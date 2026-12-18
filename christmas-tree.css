@@ -1,0 +1,116 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #02040a;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-x: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  width: 100%;
+  max-width: 740px;
+}
+
+.status-bar {
+  color: #fde68a;
+  font-size: 0.9rem;
+  text-align: center;
+  min-height: 1.4em;
+}
+
+.canvas-frame {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #1e293b;
+  box-shadow: 0 0 42px rgba(56, 189, 248, 0.14);
+}
+
+#treeCanvas {
+  display: block;
+  width: min(76vmin, 680px);
+  height: min(76vmin, 680px);
+  cursor: grab;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+#treeCanvas:active {
+  cursor: grabbing;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.controls button,
+.controls select,
+.controls input {
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+
+.controls button,
+.controls select {
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.controls button:hover,
+.controls select:hover {
+  background: #1e293b;
+  border-color: #64748b;
+}
+
+.controls button.active {
+  background: #164e63;
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.greeting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.greeting-row input {
+  width: min(260px, 75vw);
+  outline: none;
+}
+
+.greeting-row input:focus {
+  border-color: #fbbf24;
+}
+
+.hint {
+  color: #94a3b8;
+  font-size: 0.76rem;
+  text-align: center;
+}
