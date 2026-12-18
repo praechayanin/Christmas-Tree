@@ -8,9 +8,9 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: #02040a;
+  background: radial-gradient(circle at top, #0b132b 0%, #02040a 65%);
   color: #e2e8f0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, system-ui, sans-serif;
   overflow-x: hidden;
 }
 
@@ -19,30 +19,162 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 12px;
+  padding: 14px 12px 20px;
   width: 100%;
-  max-width: 740px;
+  max-width: 760px;
+}
+
+/* Countdown bar */
+.countdown-bar {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.78), rgba(12, 20, 38, 0.62));
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.countdown-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.countdown-kicker {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.countdown-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fde68a;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
+}
+
+.countdown-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.countdown-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cd-unit span {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+.cd-unit small {
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  color: #94a3b8;
+  margin-top: 1px;
+}
+
+.cd-sep {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(148, 163, 184, 0.45);
+  padding-bottom: 12px;
+}
+
+.countdown-bar.celebrating {
+  border-color: #fbbf24;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.28);
+}
+
+.countdown-bar.celebrating .cd-unit span {
+  color: #fbbf24;
+}
+
+/* Shared greeting card */
+.greeting-card {
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(153, 27, 27, 0.45), rgba(30, 58, 138, 0.45));
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fef3c7;
+  text-align: center;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.greeting-card.hidden {
+  display: none;
 }
 
 .status-bar {
   color: #fde68a;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-align: center;
   min-height: 1.4em;
 }
 
+/* Canvas */
 .canvas-frame {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #1e293b;
   box-shadow: 0 0 42px rgba(56, 189, 248, 0.14);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.canvas-frame.drag-over {
+  border-color: #fbbf24;
+  box-shadow: 0 0 36px rgba(251, 191, 36, 0.35);
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(2, 6, 23, 0.35);
+  color: #fef08a;
+  font-size: 0.95rem;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.canvas-frame.drag-over .drop-overlay {
+  opacity: 1;
 }
 
 #treeCanvas {
   display: block;
-  width: min(76vmin, 680px);
-  height: min(76vmin, 680px);
+  width: min(68vmin, 620px);
+  height: min(68vmin, 620px);
   cursor: grab;
   image-rendering: pixelated;
   touch-action: none;
@@ -52,65 +184,324 @@ body {
   cursor: grabbing;
 }
 
+#treeCanvas.decorate-cursor {
+  cursor: cell;
+}
+
+/* Controls & Panels */
 .controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   font-size: 0.82rem;
 }
 
 .controls button,
 .controls select,
-.controls input {
-  padding: 6px 11px;
+.controls input,
+.mini-btn,
+.orn-chip {
+  padding: 6px 10px;
   border-radius: 6px;
   border: 1px solid #334155;
   background: #0f172a;
   color: #f8fafc;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .controls button,
-.controls select {
+.controls select,
+.mini-btn,
+.orn-chip {
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
 .controls button:hover,
-.controls select:hover {
+.controls select:hover,
+.mini-btn:hover,
+.orn-chip:hover {
   background: #1e293b;
   border-color: #64748b;
 }
 
-.controls button.active {
+.controls button.active,
+.orn-chip.active {
   background: #164e63;
   border-color: #38bdf8;
   color: #e0f2fe;
 }
 
-.greeting-row {
+.mini-btn {
+  padding: 4px 9px;
+  font-size: 0.74rem;
+}
+
+.mini-btn.accent {
+  border-color: #b45309;
+  background: #451a03;
+  color: #fde68a;
+}
+
+.mini-btn.accent:hover {
+  background: #78350f;
+  border-color: #f59e0b;
+}
+
+.mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.panel {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid #1e293b;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.panel-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
+}
+
+.panel-label {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.ornament-palette {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.orn-chip {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+.orn-chip:active {
+  transform: scale(0.96);
+}
+
+.orn-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.greeting-row {
   width: 100%;
 }
 
+.greeting-row label {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
 .greeting-row input {
-  width: min(260px, 75vw);
+  width: min(175px, 68vw);
   outline: none;
+}
+
+#greetingInput {
+  width: min(220px, 72vw);
 }
 
 .greeting-row input:focus {
   border-color: #fbbf24;
 }
 
+.share-btn {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+  color: #dcfce7 !important;
+  font-weight: 600;
+}
+
+.share-btn:hover {
+  background: #166534 !important;
+  border-color: #4ade80 !important;
+}
+
 .hint {
   color: #94a3b8;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   text-align: center;
+  line-height: 1.4;
+}
+
+.fs-btn {
+  border-color: #38bdf8 !important;
+  color: #bae6fd !important;
+}
+
+/* ======================== Ambient Widescreen Fullscreen Mode ======================== */
+.ambient-hud {
+  display: none;
+}
+
+body.ambient-mode {
+  overflow: hidden;
+  background: #02040a;
+}
+
+body.ambient-mode .app {
+  max-width: none;
+  width: 100vw;
+  height: 100vh;
+  padding: 0;
+  gap: 0;
+}
+
+body.ambient-mode .controls,
+body.ambient-mode .panel,
+body.ambient-mode .hint,
+body.ambient-mode .status-bar {
+  display: none !important;
+}
+
+body.ambient-mode .canvas-frame {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  z-index: 1;
+}
+
+body.ambient-mode #treeCanvas {
+  width: 100vw;
+  height: 100vh;
+}
+
+body.ambient-mode .countdown-bar {
+  position: fixed;
+  top: 50%;
+  left: clamp(24px, 4vw, 56px);
+  transform: translateY(-50%);
+  width: auto;
+  z-index: 10;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  pointer-events: none;
+}
+
+body.ambient-mode .countdown-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  color: rgba(226, 232, 240, 0.7);
+}
+
+body.ambient-mode .countdown-title {
+  font-size: 1.35rem;
+  letter-spacing: 0.18em;
+  color: #fef3c7;
+  text-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+}
+
+body.ambient-mode .countdown-clock {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(78px, auto));
+  gap: 12px;
+}
+
+body.ambient-mode .cd-sep {
+  display: none;
+}
+
+body.ambient-mode .countdown-actions {
+  display: none;
+}
+
+body.ambient-mode .cd-unit {
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-width: 84px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+body.ambient-mode .cd-unit span {
+  font-size: 2rem;
+  line-height: 1.1;
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(125, 211, 252, 0.55);
+}
+
+body.ambient-mode .cd-unit small {
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  color: rgba(203, 213, 225, 0.75);
+  margin-top: 4px;
+}
+
+body.ambient-mode .greeting-card:not(.hidden) {
+  position: fixed;
+  top: 22px;
+  left: clamp(24px, 4vw, 56px);
+  transform: none;
+  width: auto;
+  max-width: 32vw;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+  text-align: left;
+}
+
+body.ambient-mode .ambient-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+
+body.ambient-mode.hud-hidden .ambient-hud {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hud-btn {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(8px);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: #38bdf8;
+}
+
+.hud-btn.exit {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: #fde68a;
 }

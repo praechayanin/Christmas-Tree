@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D ASCII Christmas Wonderland</title>
+  <link rel="stylesheet" href="christmas-tree.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="countdown-bar" aria-label="Christmas Countdown">
+      <div class="countdown-meta">
+        <span class="countdown-kicker">✦ COUNTDOWN TO</span>
+        <span id="countdownTitle" class="countdown-title">CHRISTMAS 2026</span>
+      </div>
+      <div id="countdownClock" class="countdown-clock">
+        <div class="cd-unit"><span id="cdDays">00</span><small>DAYS</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><span id="cdHours">00</span><small>HRS</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><span id="cdMins">00</span><small>MIN</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd-unit"><span id="cdSecs">00</span><small>SEC</small></div>
+      </div>
+      <div class="countdown-actions">
+        <button id="btnTestCelebrate" type="button" class="mini-btn accent" title="ทดสอบเอฟเฟกต์พลุเมื่อครบเวลา">Test Finale 🎆</button>
+      </div>
+    </section>
+
+    <div id="greetingCard" class="greeting-card hidden" aria-live="polite"></div>
+    <div id="statusBar" class="status-bar">คลิกกล่องของขวัญเพื่อเปิดดูของเล่น • คลิกท้องฟ้าเพื่อจุดพลุ 3 มิติ!</div>
+
+    <div id="canvasFrame" class="canvas-frame">
+      <canvas id="treeCanvas" width="700" height="700" aria-label="ฉากต้นคริสต์มาส 3 มิติสไตล์ ASCII"></canvas>
+      <div id="dropOverlay" class="drop-overlay">วางของตกแต่งลงบนต้นคริสต์มาสได้เลย! 🎄</div>
+    </div>
+
+    <div class="controls">
+      <select id="themeSelect" aria-label="เลือกธีมสี">
+        <option value="classic">ธีม: คลาสสิก</option>
+        <option value="ice">ธีม: น้ำแข็ง (Ice)</option>
+        <option value="pastel">ธีม: พาสเทล (Sakura)</option>
+        <option value="neon">ธีม: นีออน (Cyber)</option>
+      </select>
+      <select id="lightModeSelect" aria-label="เลือกโหมดไฟประดับ">
+        <option value="twinkle">ไฟ: กระพริบ</option>
+        <option value="rainbow">ไฟ: ไล่สี</option>
+        <option value="party">ไฟ: ปาร์ตี้</option>
+        <option value="off">ไฟ: ปิด</option>
+      </select>
+      <button id="btnSnow" type="button" class="active">หิมะ: ปกติ</button>
+      <button id="btnMusic" type="button">เพลง 8-bit: ปิด</button>
+      <button id="btnFirework" type="button">จุดพลุ (F)</button>
+      <button id="btnOpenAll" type="button">เปิดทุกกล่อง</button>
+      <button id="btnPause" type="button">Pause</button>
+      <button id="btnReplay" type="button">Replay (R)</button>
+      <button id="btnFullscreen" type="button" class="fs-btn">เต็มจอ ⛶</button>
+    </div>
+
+    <section class="panel decorate-panel" aria-label="แต่งต้นคริสต์มาสเอง">
+      <div class="panel-row">
+        <span class="panel-label">🎨 แต่งต้นไม้:</span>
+        <div id="ornamentPalette" class="ornament-palette">
+          <button type="button" class="orn-chip" draggable="true" data-orn="r" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">🔴 แดง</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="g" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">🟡 ทอง</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="b" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">🔵 ฟ้า</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="p" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">🩷 ชมพู</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="v" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">🟣 ม่วง</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="s" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">⭐ ดาว</button>
+          <button type="button" class="orn-chip" draggable="true" data-orn="i" title="ลากไปวาง หรือคลิกแล้วจิ้มบนต้นไม้">❄️ เกล็ดหิมะ</button>
+        </div>
+        <div class="orn-actions">
+          <button id="btnUndoOrn" type="button" class="mini-btn" disabled>ย้อนกลับ</button>
+          <button id="btnClearOrn" type="button" class="mini-btn" disabled>ล้าง (<span id="ornCount">0</span>)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel greeting-panel" aria-label="คำอวยพรและแชร์ลิงก์">
+      <div class="controls greeting-row">
+        <label for="toInput">ถึง:</label>
+        <input id="toInput" type="text" maxlength="24" value="" placeholder="ชื่อเพื่อน (ไม่ใส่ก็ได้)" />
+        <label for="greetingInput">คำอวยพร:</label>
+        <input id="greetingInput" type="text" maxlength="36" value="Merry Christmas!" placeholder="พิมพ์คำอวยพร..." />
+        <button id="btnShare" type="button" class="share-btn">คัดลอกลิงก์แชร์ 🔗</button>
+      </div>
+    </section>
+
+    <div class="hint">ลาก/คลิกของตกแต่งไปแปะบนต้นไม้ • คลิกกล่องของขวัญ = เปิด/ปิด • คลิกท้องฟ้า = จุดพลุ • ลากเมาส์ = หมุน 3D</div>
+
+    <div id="ambientHud" class="ambient-hud" aria-hidden="true">
+      <button id="btnAmbientMusic" type="button" class="hud-btn">🎵 เพลง</button>
+      <button id="btnAmbientLights" type="button" class="hud-btn">✨ โหมดไฟ</button>
+      <button id="btnAmbientFw" type="button" class="hud-btn">🎆 พลุ</button>
+      <button id="btnExitFs" type="button" class="hud-btn exit">ออกจากเต็มจอ (Esc)</button>
+    </div>
+  </main>
+
+  <script src="christmas-tree.js"></script>
+</body>
+</html>
